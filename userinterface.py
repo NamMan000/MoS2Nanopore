@@ -12,7 +12,8 @@ from plotting_doping import plot_atoms
 from bayesian import extract_atoms_bayesian
 
 # Import your pore functions
-from pore import pore_first, plot_exterior
+from porefinder import pore_first
+from plottingcontour import plot_exterior
 
 
 st.title("🔬 DM4 Image Processor")

@@ -97,8 +97,9 @@ elif:
     # --------------------------------------------------
     # 5. Tungsten Doping button
     # --------------------------------------------------
+    atoms_but = st.button("Find all atoms")
 
-    doping_but = st.button("Doping Detector")
+    doping_but = st.button("Find doped atoms")
 
     if doping_but:
 
@@ -114,16 +115,20 @@ elif:
                 image_data
             )
 
+            st.write("Number of  dopant atoms:", len(tungs_blobs))
+            st.write("Number of  atoms:", len(moly_blobs))
+            st.write("Dopant Ratio:", len(tung_blobs)/len(moly_blobs).floor, ":1 ")
+
+
+
+
         # --------------------------------------------------
         # 6. Display doping output
         # --------------------------------------------------
 
-        st.subheader("Doping Extraction Output")
-
         st.pyplot(fig_doping)
 
     
-    atoms_but = st.button("Bayesian Optimization for Atom ID")
 
     from bayesian import extract_atoms_bayesian, auto_tune_image_parameters, evaluate_parameters, atom_fitness
     if atoms_but:
@@ -149,6 +154,5 @@ elif:
         # 6. Display doping output
         # --------------------------------------------------
 
-        st.subheader("Bayesian Extraction Output")
-
         st.pyplot(fig_bayesian)
+

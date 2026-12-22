@@ -23,6 +23,9 @@ uploaded_file = st.file_uploader(
 )
 
 
+demo_but = st.button("Or choose a demo image to analyze")
+file_demo = "NamMan000/MoS2Nanopore/sample"
+
 # --------------------------------------------------
 # 2. Load and display image
 # --------------------------------------------------
@@ -49,6 +52,10 @@ if uploaded_file is not None:
             # Remove temporary file
             if os.path.exists(tmp_file_path):
                 os.remove(tmp_file_path)
+
+elif:
+    signal = hs.load(file_demo)
+    image_data = signal.data
 
 
     # --------------------------------------------------

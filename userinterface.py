@@ -13,7 +13,7 @@ from porefinder import pore_first
 from plottingcontour import plot_exterior
 from pore_first_orig import pore_first_finder
 
-st.title("🔬 DM4 Image Processor")
+st.title("🔬 Microscopy Image Processor")
 st.write("Upload a DM4 file to process and display the image.")
 
 # --------------------------------------------------

@@ -30,7 +30,7 @@ uploaded_file = st.file_uploader(
 
 demo_but = st.button("Or choose a demo image to analyze")
 
-file_demo = "NamMan000/MoS2Nanopore/sample"
+file_demo = "NamMan000/MoS2Nanopore/sample.png"
 
 # --------------------------------------------------
 # 2. Load image

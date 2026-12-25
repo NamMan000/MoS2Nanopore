@@ -21,7 +21,7 @@ def plot_exterior(
         pore_mask,
         levels=[0.5],
         colors="yellow",
-        linewidths=1.2,
+        linewidths=0.7,
         linestyles="dashed"
     )
 
@@ -53,7 +53,7 @@ def plot_exterior(
     ax.scatter(
         inward_points[:, 0],
         inward_points[:, 1],
-        s=25,
+        s=7,
         color="red",
         label="Inward-facing atomic edges",
         zorder=4

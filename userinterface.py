@@ -15,6 +15,8 @@ from bayesian import extract_atoms_bayesian
 from porefinder import pore_first
 from plottingcontour import plot_exterior
 
+from pore_first_orig import pore_first_finder
+
 
 st.title("🔬 DM4 Image Processor")
 st.write("Upload a DM4 file to process and display the image.")
@@ -213,7 +215,7 @@ if "image_data" in st.session_state:
             scaling = st.number_input("Scaling Factor (e.g., nm²/px)", value=0.01)
 
             # Run analysis
-            edge_atoms, boundary_mask, area_px, area_scaled, fig = pore_first_orig(
+            edge_atoms, boundary_mask, area_px, area_scaled, fig = pore_first_finder(
                 atoms=atoms,
                 intensity_image=st.session_state.image_data,
                 search_radius=search_radius,

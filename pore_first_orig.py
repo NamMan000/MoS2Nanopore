@@ -6,7 +6,7 @@ from skimage.segmentation import find_boundaries
 import streamlit as st
 
 
-def pore_first_orig(atoms, intensity_image, search_radius, prc, scaling):
+def pore_first_finder(atoms, intensity_image, search_radius, prc, scaling):
     # Ensure intensity_image is 2D grayscale
     if intensity_image.ndim == 3:
         intensity_image = intensity_image[:, :, 0]

@@ -209,6 +209,11 @@ if "image_data" in st.session_state:
             st.pyplot(fig)
             plt.close(fig)
         elif pore_but_orig:
+            moly_blobs = st.session_state.moly_blobs
+
+            atoms = moly_blobs[:, :2]
+            atom_radii = moly_blobs[:, 2]
+
             # Example sidebar or main-page controls
             prc = st.slider("Intensity Percentile Threshold", 1, 50, 10)
             search_radius = st.slider("Atom Search Radius (px)", 1, 20, 5)

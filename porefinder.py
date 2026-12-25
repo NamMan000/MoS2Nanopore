@@ -5,7 +5,7 @@ from skimage.morphology import binary_closing, disk as morph_disk
 
 
 def pore_first(atoms, intensity_image, prc, atom_radii,
-               edge_tolerance=2.0):
+               edge_tolerance=0.5):
 
     atoms = np.asarray(atoms, dtype=float)
     image = np.asarray(intensity_image)

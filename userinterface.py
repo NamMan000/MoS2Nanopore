@@ -171,6 +171,7 @@ if "image_data" in st.session_state:
     if "moly_blobs" in st.session_state:
 
         pore_but = st.button("Contour pore")
+        pore_but_orig = st.button("Dilate Pore")
 
         if pore_but:
 
@@ -205,3 +206,26 @@ if "image_data" in st.session_state:
 
             st.pyplot(fig)
             plt.close(fig)
+        elif pore_but_orig:
+            # Example sidebar or main-page controls
+            prc = st.slider("Intensity Percentile Threshold", 1, 50, 10)
+            search_radius = st.slider("Atom Search Radius (px)", 1, 20, 5)
+            scaling = st.number_input("Scaling Factor (e.g., nm²/px)", value=0.01)
+
+            # Run analysis
+            edge_atoms, boundary_mask, area_px, area_scaled, fig = pore_first_orig(
+                atoms=atoms,
+                intensity_image=st.session_state.image_data,
+                search_radius=search_radius,
+                prc=prc,
+                scaling=scaling,
+            )
+
+            # Display metrics and plot cleanly
+            col1, col2, col3 = st.columns(3)
+            col1.metric("Pore Area (px)", f"{area_px:,}")
+            col2.metric("Scaled Area", f"{area_scaled:.4f}")
+            col3.metric("Edge Atoms Found", len(edge_atoms))
+
+            st.pyplot(fig)
+

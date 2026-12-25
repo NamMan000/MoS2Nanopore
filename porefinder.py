@@ -1,47 +1,16 @@
-
 import numpy as np
-import matplotlib.pyplot as plt
-
 from scipy.ndimage import distance_transform_edt
 from skimage.measure import label, regionprops
 from skimage.morphology import binary_closing, disk as morph_disk
-from matplotlib.path import Path
 
 
-def pore_first(atoms, intensity_image, prc, atom_radii):
-    """
-    Reconstruct a nanopore boundary using atomic positions and radii.
+def pore_first(atoms, intensity_image, prc, atom_radii,
+               edge_tolerance=2.0):
 
-    Parameters
-    ----------
-    atoms : ndarray (N, 2)
-        Atomic coordinates, columns x and y.
-    intensity_image : ndarray
-        STEM image.
-    prc : float
-        Initial dark-region percentile threshold.
-    atom_radii : float or ndarray (N,)
-        Radius of each atom in pixels.
-
-    Returns
-    -------
-    edge_atoms : ndarray
-        Centers of atoms surrounding the pore.
-    pore_contour : ndarray
-        Atom-informed pore contour (x, y).
-    inward_points : ndarray
-        Inward-facing edges of surrounding atoms.
-    pore_mask : ndarray
-        Initial intensity-based pore mask.
-    """
-
-    atoms = np.asarray(atoms)
+    atoms = np.asarray(atoms, dtype=float)
     image = np.asarray(intensity_image)
 
-    # --------------------------------------------------
-    # 1. INITIAL DARK-REGION DETECTION
-    # --------------------------------------------------
-
+    # 1. Detect initial dark pore region
     thresh = np.percentile(image, prc)
     pore_mask = image < thresh
 
@@ -53,16 +22,10 @@ def pore_first(atoms, intensity_image, prc, atom_radii):
     if not regions:
         raise RuntimeError("No dark pore region detected.")
 
-    # Initial pore estimate: largest dark connected region
     largest = max(regions, key=lambda r: r.area)
     pore_mask = labeled == largest.label
 
-    print("Initial pore area:", largest.area)
-
-    # --------------------------------------------------
-    # 2. ATOM RADII
-    # --------------------------------------------------
-
+    # 2. Assign atomic radii
     if np.isscalar(atom_radii):
         radii = np.full(len(atoms), float(atom_radii))
     else:
@@ -74,42 +37,28 @@ def pore_first(atoms, intensity_image, prc, atom_radii):
     if np.any(radii <= 0):
         raise ValueError("Atom radii must be positive.")
 
-    # --------------------------------------------------
-    # 3. FIND DISTANCE FROM EACH ATOM TO DARK REGION
-    # --------------------------------------------------
-
-    # Distance transform also identifies the nearest dark pixel
+    # 3. Calculate distance to dark pore
     distance_map, nearest_indices = distance_transform_edt(
         ~pore_mask,
         return_indices=True
     )
 
-    x = np.clip(
-        np.round(atoms[:, 0]).astype(int),
-        0, image.shape[1] - 1
-    )
+    x = np.clip(np.round(atoms[:, 0]).astype(int),
+                0, image.shape[1] - 1)
 
-    y = np.clip(
-        np.round(atoms[:, 1]).astype(int),
-        0, image.shape[0] - 1
-    )
+    y = np.clip(np.round(atoms[:, 1]).astype(int),
+                0, image.shape[0] - 1)
 
     atom_distances = distance_map[y, x]
 
-    # Find nearest dark-region pixel for every atom
     nearest_y = nearest_indices[0, y, x]
     nearest_x = nearest_indices[1, y, x]
 
-    # --------------------------------------------------
-    # 4. IDENTIFY ATOMS WHOSE PHYSICAL EDGES REACH THE PORE
-    # --------------------------------------------------
-
-    # An atom qualifies when its circular footprint
-    # intersects the initial dark region.
+    # 4. Identify surrounding atoms with adjustable tolerance
     outside_pore = ~pore_mask[y, x]
 
     is_edge_atom = (
-        (atom_distances <= radii) &
+        (atom_distances <= radii + edge_tolerance) &
         outside_pore
     )
 
@@ -117,28 +66,15 @@ def pore_first(atoms, intensity_image, prc, atom_radii):
     edge_radii = radii[is_edge_atom]
 
     if len(edge_atoms) < 3:
-        raise RuntimeError(
-            "Not enough atoms found around the pore."
-        )
+        raise RuntimeError("Not enough surrounding atoms detected.")
 
-    # --------------------------------------------------
-    # 5. FIND THE INWARD-FACING EDGE OF EACH ATOM
-    # --------------------------------------------------
-
-    selected_x = x[is_edge_atom]
-    selected_y = y[is_edge_atom]
-
-    nearest_x_selected = nearest_x[is_edge_atom]
-    nearest_y_selected = nearest_y[is_edge_atom]
-
-    # Direction from each atom center toward the dark region
+    # 5. Determine inward-facing atomic edges
     vectors = np.column_stack((
-        nearest_x_selected - selected_x,
-        nearest_y_selected - selected_y
+        nearest_x[is_edge_atom] - x[is_edge_atom],
+        nearest_y[is_edge_atom] - y[is_edge_atom]
     )).astype(float)
 
     norms = np.linalg.norm(vectors, axis=1)
-
     valid = norms > 0
 
     edge_atoms = edge_atoms[valid]
@@ -148,16 +84,11 @@ def pore_first(atoms, intensity_image, prc, atom_radii):
 
     directions = vectors / norms[:, None]
 
-    # Move from atom center toward the pore by one atom radius
     inward_points = (
         edge_atoms + directions * edge_radii[:, None]
     )
 
-    # --------------------------------------------------
-    # 6. CONNECT INWARD-FACING ATOMIC EDGES
-    # --------------------------------------------------
-
-    # Order points around the pore center
+    # 6. Order points around pore center
     pore_center = np.mean(inward_points, axis=0)
 
     angles = np.arctan2(
@@ -167,10 +98,9 @@ def pore_first(atoms, intensity_image, prc, atom_radii):
 
     order = np.argsort(angles)
 
-    inward_points = inward_points[order]
     edge_atoms = edge_atoms[order]
+    inward_points = inward_points[order]
 
-    # Close the contour
     pore_contour = np.vstack((
         inward_points,
         inward_points[0]

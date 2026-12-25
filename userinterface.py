@@ -29,6 +29,10 @@ uploaded_file = st.file_uploader(
 )
 
 demo_but = st.button("Or choose a demo image to analyze")
+from PIL import Image
+
+img = Image.open("sample.png").convert("L")
+img.save("sample.png")
 
 file_demo = "sample.png"
 
@@ -56,6 +60,7 @@ if uploaded_file is not None:
 
 elif demo_but:
     signal = hs.load(file_demo)
+    
     st.session_state.image_data = signal.data
 
 

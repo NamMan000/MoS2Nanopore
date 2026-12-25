@@ -29,9 +29,8 @@ uploaded_file = st.file_uploader(
 )
 
 demo_but = st.button("Or choose a demo image to analyze")
-APP_DIR = Path(__file__).parent
 
-file_demo = APP_DIR / "sample.png"
+file_demo = "sample.png"
 
 # --------------------------------------------------
 # 2. Load image
